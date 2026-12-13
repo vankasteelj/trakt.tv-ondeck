@@ -16,10 +16,11 @@ const findLargest = (arr) => {
 
 let results = []
 const getWatched = (i) => {
+  const limit = 250
   const getPage = (n) => {
     return Trakt.sync.watched({
       type: 'shows',
-      limit: 250,
+      limit: limit,
       extended: 'full',
       page: n
     })
@@ -27,10 +28,10 @@ const getWatched = (i) => {
 
   return new Promise(resolve => {
     getPage(i).then(res => {
-      if (!res.length) {
+      results = results.concat(res)
+      if (res.length < limit) {
         resolve(results)
       } else {
-        results = results.concat(res)
         resolve(getWatched(i+1))
       }
     })
@@ -140,6 +141,7 @@ OnDeck.getAll = (watchedArray = []) => {
         })
       }))
     }).then(() => {
+        results = []
         return {
             shows: withMD,
             last_watched: timestamp
